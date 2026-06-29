@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration Form</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 450px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        input::placeholder {
+            color: #999;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .form-group input:required {
+            background-image: none;
+        }
+
+        .status {
+            margin-top: 14px;
+            font-size: 14px;
+            text-align: center;
+            min-height: 20px;
+            color: #333;
+        }
+
+        .status.success {
+            color: #188038;
+        }
+
+        .status.error {
+            color: #d93025;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Registration Form</h1>
+        <form id="registrationForm" onsubmit="handleSubmit(event)">
+            <div class="form-group">
+                <label for="name">Name:</label>
+                <input 
+                    type="text" 
+                    id="name" 
+                    name="name" 
+                    placeholder="Enter your full name" 
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="regNo">Register No:</label>
+                <input 
+                    type="text" 
+                    id="regNo" 
+                    name="regNo" 
+                    placeholder="Enter your registration number" 
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password:</label>
+                <input 
+                    type="password" 
+                    id="password" 
+                    name="password" 
+                    placeholder="Enter your password" 
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email ID:</label>
+                <input 
+                    type="email" 
+                    id="email" 
+                    name="email" 
+                    placeholder="Enter your email (e.g., user@example.com)" 
+                    required
+                >
+            </div>
+
+            <button type="submit">Submit</button>
+        </form>
+        <p id="statusMessage" class="status" aria-live="polite"></p>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js';
+        import { getDatabase, ref, push } from 'https://www.gstatic.com/firebasejs/10.13.1/firebase-database.js';
+
+        // Replace these values with your Firebase project settings.
+        
+const firebaseConfig = {
+  apiKey: "AIzaSyAZnsGO1TUqH9bt4UeZQC7VgHsMAz_BklM",
+  authDomain: "my-registration-form-d3d66.firebaseapp.com",
+  databaseURL: "https://my-registration-form-d3d66-default-rtdb.firebaseio.com",
+  projectId: "my-registration-form-d3d66",
+  storageBucket: "my-registration-form-d3d66.firebasestorage.app",
+  messagingSenderId: "536759579748",
+  appId: "1:536759579748:web:5404a65da4fe40b6951b71",
+  measurementId: "G-0DY46R7841"
+};
+
+
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+        const statusMessage = document.getElementById('statusMessage');
+
+        window.handleSubmit = async function (event) {
+            event.preventDefault();
+
+            const form = event.currentTarget || document.getElementById('registrationForm');
+            const formData = new FormData(form);
+            const registrationData = {
+                name: formData.get('name'),
+                regNo: formData.get('regNo'),
+                password: formData.get('password'),
+                email: formData.get('email'),
+                createdAt: new Date().toISOString()
+            };
+
+            statusMessage.textContent = 'Saving to Firebase...';
+            statusMessage.className = 'status';
+
+            try {
+                const registrationsRef = ref(database, 'registrations');
+                await push(registrationsRef, registrationData);
+                statusMessage.textContent = 'Registration saved to Firebase!';
+                statusMessage.className = 'status success';
+                form.reset();
+            } catch (error) {
+                console.error('Firebase save failed:', error);
+                statusMessage.textContent = 'Could not save to Firebase. Check your Firebase config.';
+                statusMessage.className = 'status error';
+            }
+        };
+    </script>
+</body>
+</html>
